@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payroll Checklist — Zero Error</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --card: #1c2030;
+    --border: #252b3b;
+    --accent: #00e5a0;
+    --accent2: #4f8cff;
+    --accent3: #ffb547;
+    --accent4: #ff6b6b;
+    --text: #e8ecf4;
+    --muted: #6b7494;
+    --done: #1a3329;
+    --done-text: #00e5a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d0f14 0%, #151c2e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 36px 40px 28px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .logo-block { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+
+  .progress-block { text-align: right; }
+  .progress-numbers {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .progress-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  .progress-bar-wrap {
+    margin-top: 12px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  /* PHASE TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 40px;
+    margin-top: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 14px 22px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab .tab-count {
+    background: var(--border);
+    border-radius: 20px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .tab.active .tab-count { background: var(--accent); color: #000; }
+
+  /* MAIN */
+  main { padding: 32px 40px; max-width: 1100px; margin: 0 auto; }
+
+  .phase { display: none; }
+  .phase.active { display: block; }
+
+  .phase-header {
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .phase-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--border);
+    line-height: 1;
+  }
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+  }
+  .phase-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+
+  /* SECTION */
+  .section { margin-bottom: 28px; }
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* CHECKLIST ITEMS */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+
+  .item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: start;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: transparent;
+    transition: background 0.2s;
+  }
+  .item:hover { border-color: #3a4260; transform: translateX(2px); }
+  .item:hover::before { background: var(--accent2); }
+  .item.checked {
+    background: var(--done);
+    border-color: #1f4035;
+    opacity: 0.85;
+  }
+  .item.checked::before { background: var(--accent); }
+
+  .checkbox {
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+    font-size: 13px;
+  }
+  .item.checked .checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  .item-body {}
+  .item-title {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .item.checked .item-title {
+    color: var(--done-text);
+    text-decoration: line-through;
+    text-decoration-color: #1f5a3a;
+  }
+  .item-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .item.checked .item-note { color: #3a6b55; }
+
+  .badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .badge-kritis { background: #3d1a1a; color: var(--accent4); border: 1px solid #5c2020; }
+  .badge-penting { background: #2d2510; color: var(--accent3); border: 1px solid #4a3a18; }
+  .badge-standar { background: #1a2240; color: var(--accent2); border: 1px solid #253566; }
+  .badge-dokumen { background: #1e1a30; color: #b47fff; border: 1px solid #3a2c5c; }
+
+  /* SUMMARY CARD */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+    padding: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+  }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+  .stat-kritis .stat-num { color: var(--accent4); }
+  .stat-penting .stat-num { color: var(--accent3); }
+  .stat-done .stat-num { color: var(--accent); }
+  .stat-total .stat-num { color: var(--accent2); }
+
+  /* Reset button */
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--accent4); color: var(--accent4); }
+
+  /* Celebration */
+  .celebration {
+    display: none;
+    text-align: center;
+    padding: 40px;
+    background: linear-gradient(135deg, #0d2e1f, #1a3d30);
+    border: 1px solid #1f5a3a;
+    border-radius: 16px;
+    margin-top: 24px;
+  }
+  .celebration.show { display: block; }
+  .celebration-icon { font-size: 48px; margin-bottom: 12px; }
+  .celebration h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    color: var(--accent);
+    font-weight: 800;
+  }
+  .celebration p { color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+  @media (max-width: 640px) {
+    header, main { padding-left: 20px; padding-right: 20px; }
+    .tabs { padding-left: 20px; }
+    .item { grid-template-columns: 28px 1fr; }
+    .badge { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo-block">
+      <div class="logo-icon">✓</div>
+      <div>
+        <h1>Payroll <span>Checklist</span></h1>
+        <div class="subtitle">Zero Error · Zero Mistake · Proses Gaji Optimal</div>
+      </div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-numbers"><span id="doneCount">0</span>/<span id="totalCount">0</span></div>
+      <div class="progress-label">Item Selesai</div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap" style="margin-top:16px">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" onclick="switchTab(0)" id="tab0">
+    <span>📋 Pra-Payroll</span>
+    <span class="tab-count" id="tc0">0</span>
+  </div>
+  <div class="tab" onclick="switchTab(1)" id="tab1">
+    <span>🧮 Perhitungan</span>
+    <span class="tab-count" id="tc1">0</span>
+  </div>
+  <div class="tab" onclick="switchTab(2)" id="tab2">
+    <span>✅ Validasi</span>
+    <span class="tab-count" id="tc2">0</span>
+  </div>
+  <div class="tab" onclick="switchTab(3)" id="tab3">
+    <span>💳 Pembayaran</span>
+    <span class="tab-count" id="tc3">0</span>
+  </div>
+  <div class="tab" onclick="switchTab(4)" id="tab4">
+    <span>📁 Pasca-Payroll</span>
+    <span class="tab-count" id="tc4">0</span>
+  </div>
+</div>
+
+<main>
+  <!-- SUMMARY -->
+  <div class="summary-bar">
+    <div class="stat stat-total"><div class="stat-num" id="s-total">0</div><div class="stat-label">Total Checklist</div></div>
+    <div class="stat stat-kritis"><div class="stat-num" id="s-kritis">0</div><div class="stat-label">⚠ Kritis</div></div>
+    <div class="stat stat-penting"><div class="stat-num" id="s-penting">0</div><div class="stat-label">! Penting</div></div>
+    <div class="stat stat-done"><div class="stat-num" id="s-done">0</div><div class="stat-label">✓ Selesai</div></div>
+    <button class="reset-btn" onclick="resetAll()">↺ Reset Semua</button>
+  </div>
+
+  <!-- PHASE 0: PRA-PAYROLL -->
+  <div class="phase active" id="phase0">
+    <div class="phase-header">
+      <div class="phase-number">01</div>
+      <div>
+        <div class="phase-title">Pra-Payroll</div>
+        <div class="phase-desc">Persiapan data master & pengumpulan semua input sebelum proses perhitungan dimulai.<br>Fase ini menentukan akurasi seluruh proses.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Data Master Karyawan</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Data karyawan aktif sudah diperbarui (nama, NIK, jabatan, departemen)</div><div class="item-note">Pastikan tidak ada karyawan resign/join yang belum diupdate di sistem</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Rekening bank karyawan valid dan aktif</div><div class="item-note">Verifikasi nomor rekening & nama pemilik rekening setiap karyawan baru atau yang ganti rekening</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">NPWP karyawan sudah terdaftar dan valid</div><div class="item-note">Penting untuk perhitungan PPh 21 yang benar; cek karyawan baru belum memiliki NPWP</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Data PTKP (status perkawinan & tanggungan) sudah sesuai</div><div class="item-note">Perubahan status perkawinan/tanggungan harus dilaporkan karyawan paling lambat awal bulan</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Struktur & skala gaji terbaru sudah diinput ke sistem</div><div class="item-note">Termasuk kenaikan gaji, perubahan grade, atau penyesuaian UMK/UMR terbaru</div></div><span class="badge badge-kritis">Kritis</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Data Kehadiran & Waktu Kerja</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Rekap absensi periode berjalan sudah final dan dikunci</div><div class="item-note">Data dari mesin fingerprint/HRIS sudah di-export dan divalidasi oleh supervisor</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Data lembur (overtime) sudah diapprove atasan dan HR</div><div class="item-note">Pastikan format lembur (hari biasa, hari libur, hari raya) sudah dibedakan untuk perhitungan yang benar</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Data cuti sudah diinput (cuti tahunan, cuti sakit, cuti tanpa gaji)</div><div class="item-note">Cuti tanpa gaji perlu dipotong dari gaji; pastikan HRD sudah menyetujui semua pengajuan</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Rekap keterlambatan & alpha yang akan dikenakan potongan sudah final</div><div class="item-note">Sesuai kebijakan perusahaan; sudah dikomunikasikan ke karyawan bersangkutan</div></div><span class="badge badge-standar">Standar</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Shift kerja karyawan sudah tercatat benar (jika ada rotasi shift)</div><div class="item-note">Pastikan tunjangan shift malam atau tunjangan khusus sudah tercermin di data</div></div><span class="badge badge-standar">Standar</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Data Tunjangan & Benefit</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">List tunjangan tetap sudah sesuai (transport, makan, jabatan, dsb)</div><div class="item-note">Cek ada tidaknya perubahan benefit/tunjangan berdasarkan SK atau kebijakan terbaru</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Data tunjangan variabel/insentif bulan ini sudah disubmit oleh dept. terkait</div><div class="item-note">Insentif penjualan, bonus performa, atau komisi harus sudah diverifikasi manajemen</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Data reimbursement yang akan dibayar lewat payroll sudah dilampirkan buktinya</div><div class="item-note">Klaim medis, perjalanan dinas, atau operasional yang di-reimburse via slip gaji</div></div><span class="badge badge-standar">Standar</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Data Potongan</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Tagihan pinjaman karyawan (kasbon/cicilan) periode ini sudah direkap</div><div class="item-note">Cocokkan dengan schedule cicilan; pastikan tidak ada yang sudah lunas tapi masih dipotong</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Iuran BPJS Kesehatan & BPJS Ketenagakerjaan periode ini sudah dihitung</div><div class="item-note">Cek perubahan upah dasar untuk peserta yang naik gaji; pastikan data kepesertaan aktif</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Potongan koperasi, asuransi swasta, atau iuran lain sudah diverifikasi</div><div class="item-note">Koordinasikan dengan pihak koperasi/asuransi jika ada perubahan besaran iuran</div></div><span class="badge badge-standar">Standar</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 1: PERHITUNGAN -->
+  <div class="phase" id="phase1">
+    <div class="phase-header">
+      <div class="phase-number">02</div>
+      <div>
+        <div class="phase-title">Perhitungan</div>
+        <div class="phase-desc">Proses kalkulasi semua komponen gaji, pajak, dan iuran secara akurat dan sistematis.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Komponen Gaji Dasar</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Gaji pokok dihitung sesuai hari/jam kerja efektif (pro-rate jika ada karyawan baru/resign)</div><div class="item-note">Rumus pro-rate: (hari kerja efektif / total hari kerja bulan ini) × gaji pokok</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Perhitungan lembur menggunakan formula sesuai UU Ketenagakerjaan</div><div class="item-note">Lembur jam pertama: 1.5× upah/jam; jam berikutnya: 2×; hari libur nasional bisa sampai 4×</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Tunjangan tetap sudah dimasukkan dan tidak ada yang terlewat atau dobel</div><div class="item-note">Cross-check dengan tabel benefit per jabatan/grade</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Tunjangan variabel sudah dimasukkan sesuai data yang disubmit dept. terkait</div><div class="item-note">Pastikan nominal sesuai approval final; bukan draft/estimasi</div></div><span class="badge badge-penting">Penting</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Pajak Penghasilan (PPh 21)</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Metode perhitungan PPh 21 diterapkan konsisten (gross, gross-up, atau nett)</div><div class="item-note">Konfirmasi metode yang berlaku di perusahaan; perubahan metode butuh rekonsiliasi</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Tarif PTKP diterapkan sesuai status terkini masing-masing karyawan</div><div class="item-note">TK/0, K/0, K/1, K/2, K/3 — cek perubahan status sejak awal tahun</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Tarif PPh 21 progresif diterapkan sesuai penghasilan netto tahunan</div><div class="item-note">5%, 15%, 25%, 30%, 35% sesuai bracket; pastikan akumulasi PKP YTD benar</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Karyawan tanpa NPWP dikenakan tarif PPh 21 lebih tinggi (20% di atas tarif normal)</div><div class="item-note">Sesuai ketentuan DJP; update segera jika karyawan sudah memiliki NPWP</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Biaya jabatan sudah dihitung (5% dari penghasilan bruto, maks Rp 500rb/bln)</div><div class="item-note">Pengurang resmi PPh 21 yang sering terlewat</div></div><span class="badge badge-penting">Penting</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">BPJS & Iuran Wajib</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">BPJS Kesehatan: iuran 1% karyawan + 4% perusahaan dihitung dari upah dasar</div><div class="item-note">Batas upah BPJS Kesehatan perlu dicek jika ada perubahan regulasi terbaru</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">BPJS JHT: 2% karyawan + 3.7% perusahaan dihitung dengan benar</div><div class="item-note">Pastikan persentase sesuai regulasi terbaru dari BPJS Ketenagakerjaan</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">BPJS JP (Jaminan Pensiun): 1% karyawan + 2% perusahaan, dengan batas upah yang berlaku</div><div class="item-note">Jaminan Pensiun memiliki batas upah yang berbeda dari JHT</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">BPJS JKK & JKM dihitung sesuai golongan risiko pekerjaan</div><div class="item-note">Sepenuhnya ditanggung perusahaan; pastikan kode golongan risiko sudah benar</div></div><span class="badge badge-penting">Penting</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2: VALIDASI -->
+  <div class="phase" id="phase2">
+    <div class="phase-header">
+      <div class="phase-number">03</div>
+      <div>
+        <div class="phase-title">Validasi & Verifikasi</div>
+        <div class="phase-desc">Layer quality control berlapis sebelum data dikirim ke finance untuk pembayaran.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Verifikasi Data & Kalkulasi</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Review selisih gaji bulan ini vs bulan lalu untuk setiap karyawan (variance analysis)</div><div class="item-note">Flag perbedaan > 10-15% tanpa alasan jelas; bisa indikasi error input atau formula</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Cek total payroll vs budget payroll bulan ini</div><div class="item-note">Selisih signifikan dari budget perlu dijelaskan ke finance/manajemen sebelum diproses</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Take-home pay tidak ada yang minus atau nol (potongan melebihi gaji)</div><div class="item-note">Undang-undang melarang gaji netto minus; koordinasikan cicilan jika melampaui batas</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Gaji minimum tidak ada yang di bawah UMK/UMR yang berlaku</div><div class="item-note">Cek setiap awal tahun saat ada kenaikan UMK; pro-rate karyawan baru tetap harus di atas UMK</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Jumlah karyawan yang diproses sudah sesuai dengan headcount aktif HR</div><div class="item-note">Konfirmasi angka dengan tim HR; pastikan tidak ada karyawan resign yang masih diproses</div></div><span class="badge badge-kritis">Kritis</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Approval & Dokumentasi</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Summary payroll sudah direview dan diapprove oleh HR Manager</div><div class="item-note">Dokumen approval harus tersimpan (fisik atau digital) sebagai audit trail</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Summary payroll sudah direview dan diapprove oleh Finance/CFO</div><div class="item-note">Pastikan approval sesuai level otorisasi yang ditetapkan dalam kebijakan perusahaan</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Rekap lembur sudah ditandatangani supervisor & karyawan yang bersangkutan</div><div class="item-note">Dokumen legal untuk mendukung klaim lembur jika ada perselisihan</div></div><span class="badge badge-dokumen">Dokumen</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Perubahan data master (gaji baru, jabatan baru) didukung SK/surat resmi yang tersimpan</div><div class="item-note">SK kenaikan gaji atau promosi harus ada sebelum perubahan diinput ke sistem payroll</div></div><span class="badge badge-dokumen">Dokumen</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Rekonsiliasi</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Total tagihan BPJS Kesehatan sesuai dengan data yang akan dilaporkan ke BPJS</div><div class="item-note">Rekonsiliasi dengan file iuran BPJS Kesehatan; pastikan tidak ada peserta yang tidak aktif ikut ditagih</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Total iuran BPJS Ketenagakerjaan (JHT+JP+JKK+JKM) sesuai dengan laporan SIPP</div><div class="item-note">Upload data ke portal SIPP BPJS sebelum jatuh tempo pembayaran</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Akumulasi PPh 21 YTD (Year-to-Date) setiap karyawan sudah benar</div><div class="item-note">Penting untuk rekonsiliasi akhir tahun dan pembuatan bukti potong 1721-A1</div></div><span class="badge badge-penting">Penting</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3: PEMBAYARAN -->
+  <div class="phase" id="phase3">
+    <div class="phase-header">
+      <div class="phase-number">04</div>
+      <div>
+        <div class="phase-title">Pembayaran</div>
+        <div class="phase-desc">Eksekusi transfer gaji, pembayaran kewajiban ke negara, dan distribusi slip gaji.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Transfer Gaji</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">File transfer payroll sudah disiapkan sesuai format bank yang digunakan</div><div class="item-note">Format berbeda per bank (BCA, Mandiri, BNI, BRI); pastikan format tidak berubah setelah update sistem</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Total nominal file transfer = total take-home pay di laporan payroll</div><div class="item-note">Control total wajib dicocokkan sebelum upload ke internet banking perusahaan</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Jadwal transfer sudah dikonfirmasi ke finance untuk memastikan saldo mencukupi</div><div class="item-note">Koordinasi H-2 atau H-3 sebelum tanggal gajian; pertimbangkan hari libur bank</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Bukti transfer / konfirmasi bank sudah diterima dan disimpan</div><div class="item-note">Screenshot atau print bukti transfer sebagai dokumen arsip payroll</div></div><span class="badge badge-dokumen">Dokumen</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Penanganan gagal transfer (rekening salah/tutup) sudah diproses ulang</div><div class="item-note">Koordinasikan dengan karyawan max. 1×24 jam setelah tanggal gajian</div></div><span class="badge badge-penting">Penting</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Kewajiban Pajak & BPJS</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">PPh 21 disetor ke kas negara paling lambat tanggal 10 bulan berikutnya</div><div class="item-note">Gunakan kode billing PPh 21 yang benar; simpan BPN (Bukti Penerimaan Negara)</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Iuran BPJS Kesehatan dibayarkan sebelum tanggal 10 bulan berjalan</div><div class="item-note">Keterlambatan dikenakan denda 2% per bulan dari total iuran</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Iuran BPJS Ketenagakerjaan dibayarkan sebelum tanggal 15 bulan berjalan</div><div class="item-note">Upload data ke portal SIPP dan bayar melalui bank/virtual account BPJS</div></div><span class="badge badge-kritis">Kritis</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Slip Gaji</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Slip gaji sudah digenerate dan berisi semua komponen (penghasilan, potongan, take-home pay)</div><div class="item-note">Format slip harus jelas dan mudah dipahami karyawan; cantumkan periode gaji</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Slip gaji sudah didistribusikan ke seluruh karyawan (email/aplikasi HRIS/fisik)</div><div class="item-note">Distribusi paling lambat bersamaan atau H+1 dari tanggal gajian</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Saluran untuk pertanyaan/komplain slip gaji sudah dibuka dan diinformasikan</div><div class="item-note">Respon pertanyaan karyawan max. 1×24 jam kerja; catat semua pertanyaan untuk review</div></div><span class="badge badge-standar">Standar</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 4: PASCA-PAYROLL -->
+  <div class="phase" id="phase4">
+    <div class="phase-header">
+      <div class="phase-number">05</div>
+      <div>
+        <div class="phase-title">Pasca-Payroll</div>
+        <div class="phase-desc">Pelaporan, pengarsipan, rekonsiliasi akuntansi, dan persiapan untuk siklus berikutnya.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Pelaporan Pajak</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">SPT Masa PPh 21 dilaporkan via e-Filing DJP Online paling lambat tanggal 20 bulan berikutnya</div><div class="item-note">Upload file CSV e-SPT yang sudah divalidasi; simpan bukti lapor (NTTE)</div></div><span class="badge badge-kritis">Kritis</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Bukti potong PPh 21 (1721-A1) disiapkan untuk karyawan tetap di akhir tahun</div><div class="item-note">Bukti potong harus diberikan ke karyawan paling lambat Januari tahun berikutnya</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Bukti potong 1721-A2 disiapkan untuk karyawan tidak tetap/freelancer (jika ada)</div><div class="item-note">Wajib diberikan setiap pembayaran atau minimal setiap tahun</div></div><span class="badge badge-standar">Standar</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Rekonsiliasi Akuntansi</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Jurnal akuntansi payroll sudah diinput ke sistem accounting (biaya gaji, utang pajak, utang BPJS)</div><div class="item-note">Koordinasi dengan tim finance; pastikan chart of account yang digunakan sudah tepat</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Rekonsiliasi antara laporan payroll HR vs laporan biaya SDM di accounting sudah match</div><div class="item-note">Selisih yang tidak dapat dijelaskan harus di-investigate sebelum periode berikutnya</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Laporan biaya payroll per departemen sudah disiapkan untuk manajemen</div><div class="item-note">Dashboard atau report bulanan untuk monitoring cost karyawan per divisi</div></div><span class="badge badge-standar">Standar</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Pengarsipan & Audit Trail</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Semua dokumen payroll periode ini diarsipkan secara sistematis (fisik dan/atau digital)</div><div class="item-note">Dokumen payroll wajib disimpan minimal 5 tahun sesuai ketentuan perundang-undangan</div></div><span class="badge badge-dokumen">Dokumen</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Backup data payroll (database/spreadsheet) sudah dilakukan ke server/cloud</div><div class="item-note">Backup minimal 2 lokasi berbeda; uji restore backup secara berkala</div></div><span class="badge badge-penting">Penting</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Log perubahan data selama proses payroll (siapa mengubah apa, kapan) sudah tersimpan</div><div class="item-note">Penting untuk audit internal maupun eksternal; sistem HRIS yang baik punya fitur ini otomatis</div></div><span class="badge badge-standar">Standar</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Catatan error/koreksi bulan ini didokumentasikan sebagai bahan evaluasi proses</div><div class="item-note">Root cause analysis untuk setiap error; update SOP jika perlu mencegah pengulangan</div></div><span class="badge badge-standar">Standar</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Persiapan Siklus Berikutnya</div>
+      <div class="checklist">
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Deadline pengumpulan data untuk payroll bulan depan sudah dikomunikasikan ke semua departemen</div><div class="item-note">Kirim reminder H-10 sebelum cut-off; sertakan format dan checklist data yang dibutuhkan</div></div><span class="badge badge-standar">Standar</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Data karyawan baru yang akan join bulan depan sudah mulai dikumpulkan (onboarding payroll)</div><div class="item-note">Formulir data pribadi, NPWP, rekening bank, surat penawaran kerja yang ditandatangani</div></div><span class="badge badge-standar">Standar</span></div>
+        <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-body"><div class="item-title">Perubahan regulasi pajak/BPJS yang akan berlaku bulan depan sudah diantisipasi</div><div class="item-note">Monitor update dari DJP, BPJS, dan Kemnaker; update sistem/formula jika ada perubahan</div></div><span class="badge badge-penting">Penting</span></div>
+      </div>
+    </div>
+
+    <div class="celebration" id="celebration">
+      <div class="celebration-icon">🎉</div>
+      <h2>Semua Checklist Selesai!</h2>
+      <p>Proses payroll Anda sudah lengkap dan terdokumentasi dengan baik.<br>Zero error starts with zero shortcuts.</p>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const phases = [
+    { id: 'phase0', tabId: 'tab0', countId: 'tc0' },
+    { id: 'phase1', tabId: 'tab1', countId: 'tc1' },
+    { id: 'phase2', tabId: 'tab2', countId: 'tc2' },
+    { id: 'phase3', tabId: 'tab3', countId: 'tc3' },
+    { id: 'phase4', tabId: 'tab4', countId: 'tc4' },
+  ];
+
+  let currentTab = 0;
+
+  function toggle(el) {
+    el.classList.toggle('checked');
+    const cb = el.querySelector('.checkbox');
+    cb.textContent = el.classList.contains('checked') ? '✓' : '';
+    updateStats();
+  }
+
+  function updateStats() {
+    const allItems = document.querySelectorAll('.item');
+    const done = document.querySelectorAll('.item.checked');
+    const kritis = document.querySelectorAll('.item .badge-kritis');
+    const penting = document.querySelectorAll('.item .badge-penting');
+    const kritisDone = document.querySelectorAll('.item.checked .badge-kritis');
+    const pentingDone = document.querySelectorAll('.item.checked .badge-penting');
+
+    const total = allItems.length;
+    const doneCount = done.length;
+
+    document.getElementById('doneCount').textContent = doneCount;
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('progressBar').style.width = total ? (doneCount / total * 100) + '%' : '0%';
+
+    document.getElementById('s-total').textContent = total;
+    document.getElementById('s-kritis').textContent = kritis.length - kritisDone.length;
+    document.getElementById('s-penting').textContent = penting.length - pentingDone.length;
+    document.getElementById('s-done').textContent = doneCount;
+
+    // Per-phase tab counts
+    phases.forEach((p, i) => {
+      const phaseEl = document.getElementById(p.id);
+      const pTotal = phaseEl.querySelectorAll('.item').length;
+      const pDone = phaseEl.querySelectorAll('.item.checked').length;
+      const tc = document.getElementById(p.countId);
+      tc.textContent = pDone + '/' + pTotal;
+      const tab = document.getElementById(p.tabId);
+      if (pDone === pTotal && pTotal > 0) {
+        tc.style.background = 'var(--accent)';
+        tc.style.color = '#000';
+      } else {
+        tc.style.background = '';
+        tc.style.color = '';
+        if (i === currentTab) {
+          tc.style.background = 'var(--accent)';
+          tc.style.color = '#000';
+        }
+      }
+    });
+
+    // Celebration
+    const cel = document.getElementById('celebration');
+    if (doneCount === total && total > 0) {
+      cel.classList.add('show');
+    } else {
+      cel.classList.remove('show');
+    }
+  }
+
+  function switchTab(idx) {
+    phases.forEach((p, i) => {
+      document.getElementById(p.id).classList.toggle('active', i === idx);
+      document.getElementById(p.tabId).classList.toggle('active', i === idx);
+    });
+    currentTab = idx;
+    updateStats();
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.item').forEach(el => {
+      el.classList.remove('checked');
+      el.querySelector('.checkbox').textContent = '';
+    });
+    updateStats();
+  }
+
+  updateStats();
+</script>
+</body>
+</html>
